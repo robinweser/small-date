@@ -1,4 +1,4 @@
-const PATTERN_REGEX = /(M|y|d|D|h|H|m|s|S|G|Z|P|a)+/g
+const PATTERN_REGEX = /dd? MMMM(?!M)|(M|y|d|D|h|H|m|s|S|G|Z|P|a)+/g
 const ESCAPE_REGEX = /\\"|"((?:\\"|[^"])*)"|(\+)/g
 
 const optionNames = {
@@ -84,6 +84,25 @@ export default function format(date, pattern, config) {
       }
 
       return sub.replace(PATTERN_REGEX, (match) => {
+        if (match.endsWith(' MMMM')) {
+          const length = match.indexOf(' ')
+          const { locale, timeZone } = config || {}
+          const formatter = Intl.DateTimeFormat(locale, {
+            day: values.d[length - 1],
+            month: 'long',
+            timeZone,
+          })
+          // Let Intl choose the month case and separator without reordering tokens.
+          if (formatter.formatToParts(date)[0].type === 'day') {
+            return formatter.format(date)
+          }
+          return (
+            formatType(date, 'd', length, config) +
+            ' ' +
+            formatType(date, 'M', 4, config)
+          )
+        }
+
         const type = match.charAt(0)
         return formatType(date, type, match.length, config) || match
       })
