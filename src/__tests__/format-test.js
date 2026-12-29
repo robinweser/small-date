@@ -6,6 +6,17 @@ const formatWithLocale = (date, pattern) =>
   })
 
 describe('Formatting dates', () => {
+  it('formats long months in the context of the preceding day', () => {
+    const date = new Date(2021, 4, 5)
+    expect(format(date, 'd MMMM', { locale: 'ru' })).toEqual('5 мая')
+    expect(format(date, 'MMMM', { locale: 'ru' })).toEqual('май')
+    expect(format(date, 'dd MMMM', { locale: 'es' })).toEqual('05 de mayo')
+    expect(format(date, 'd MMMM', { locale: 'en-US' })).toEqual('5 May')
+    expect(format(date, '"d MMMM" d MMMM', { locale: 'es' })).toEqual(
+      'd MMMM 5 de mayo'
+    )
+  })
+
   it('should correctly format', () => {
     expect(formatWithLocale(new Date('03/03/2021'), 'dd-MM-yyyy')).toEqual(
       '03-03-2021'
